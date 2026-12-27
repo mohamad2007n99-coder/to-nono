@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إلى نونو 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#24163a;--paper:#fff6f3;--ink:#3a2440;--rose:#e0567a;--gold:#f2c57c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,#4a2a66,var(--night) 70%);color:var(--paper);font-family:Tajawal,sans-serif;text-align:center;padding:32px 18px;overflow-x:hidden}
+h1,h2{font-family:'Aref Ruqaa',serif}
+h1{font-size:2.4rem;color:var(--gold);margin:12vh 0 28px}
+button{font:700 1.05rem Tajawal,sans-serif;border:0;border-radius:40px;padding:13px 28px;background:var(--rose);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#seal{width:130px;height:130px;border-radius:50%;font:700 2rem 'Aref Ruqaa',serif;box-shadow:0 0 0 10px #e0567a33;animation:beat 1.4s infinite}
+@keyframes beat{15%{transform:scale(1.08)}30%{transform:scale(1)}}
+#letter{display:none;max-width:560px;margin:auto;background:var(--paper);color:var(--ink);border-radius:6px 6px 40px 6px;padding:34px 24px;font-size:1.12rem;line-height:2.1;box-shadow:0 24px 60px #0007}
+#letter h2{color:var(--rose);font-size:2rem;margin-bottom:14px}
+#letter p{margin-bottom:16px;opacity:0;transition:opacity 1.2s}
+#letter p.on{opacity:1}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--rose)}
+#answer{font:700 1.5rem 'Aref Ruqaa',serif;color:var(--rose);margin-top:16px}
+.h{position:fixed;top:-30px;pointer-events:none;animation:fall 5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(220deg)}}
+@media(prefers-reduced-motion:reduce){#seal,.h{animation:none}.h{display:none}}
+</style>
+</head>
+<body>
+
+<div id="cover">
+  <h1>نونو، عندي لكِ رسالة</h1>
+  <button id="seal">افتحيها</button>
+</div>
+
+<main id="letter">
+  <h2>إلى نونو، حبيبتي</h2>
+  <p>أكتب لكِ لأن بعض الكلام أكبر من أن يُقال على عجل.</p>
+  <p>أنا آسف. آسف على كل لحظة أحزنتكِ فيها، وعلى كل مرة شعرتِ فيها أنني لم أفهمكِ كما تستحقين.</p>
+  <p>زعلكِ ليس أمرًا صغيرًا عندي، ولا أريد أن أبرّر، أريد أن أسمعكِ وأصلح ما أفسدت.</p>
+  <p>أنتِ يا ريان أجمل ما في أيامي، ضحكتكِ تهوّن التعب، ووجودكِ يجعل العادي جميلًا.</p>
+  <p>أحبكِ، لا لأنكِ مثالية، بل لأنكِ أنتِ. وخذي من الوقت ما تحتاجين.</p>
+  <p>المحب لكِ دائمًا 🤍</p>
+  <div class="row">
+    <button id="yes">سامحتك 🤍</button>
+    <button id="later" class="alt">أحتاج وقتًا</button>
+  </div>
+  <div id="answer" role="status"></div>
+  <div class="row"><button id="music" class="alt">إيقاف الموسيقى</button></div>
+</main>
+
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+<script>
+const $=id=>document.getElementById(id);
+let ctx, timer, playing=false, useSynth=false, step=0;
+
+// لحن هادئ أصلي يعمل إذا لم يوجد ملف song.mp3
+const chords=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
+const pattern=[0,1,2,3,2,1,2,1];
+function tone(n,len,vol){
+  const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime;
+  o.type='triangle'; o.frequency.value=440*Math.pow(2,(n-69)/12);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+len);
+}
+function tick(){
+  const c=chords[Math.floor(step/8)%4], i=step%8;
+  tone(c[pattern[i]]+12,1.4,.12);
+  if(i===0) tone(c[0]-12,3,.14);
+  step++;
+}
+function synth(){ useSynth=true; ctx.resume(); clearInterval(timer); timer=setInterval(tick,370); }
+function play(){
+  playing=true; $('music').textContent='إيقاف الموسيقى';
+  if(useSynth) return synth();
+  $('song').play().catch(()=>{ if(playing) synth(); });
+}
+function stop(){
+  playing=false; clearInterval(timer); $('song').pause();
+  $('music').textContent='تشغيل الموسيقى';
+}
+function hearts(n){
+  for(let i=0;i<n;i++){
+    const h=document.createElement('span');
+    h.className='h'; h.textContent=['🤍','🌸','💗'][i%3];
+    h.style.left=Math.random()*95+'vw';
+    h.style.animationDelay=Math.random()*2+'s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),7500);
+  }
+}
+$('seal').onclick=()=>{
+  ctx=new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+  $('cover').style.display='none'; $('letter').style.display='block';
+  play(); hearts(18);
+  document.querySelectorAll('#letter p').forEach((p,i)=>setTimeout(()=>p.classList.add('on'),i*900));
+};
+$('music').onclick=()=>playing?stop():play();
+$('yes').onclick=()=>{ $('answer').textContent='شكرًا يا نونو، قلبي ارتاح. أحبكِ 🤍'; hearts(40); };
+$('later').onclick=()=>{ $('answer').textContent='خذي وقتكِ، وأنا هنا حين تحبين.'; };
+</script>
+</body>
+</html>
